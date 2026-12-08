@@ -1,6 +1,6 @@
 # Planning YouTube · Fix It With Brannock
 
-Planning de la chaîne YouTube Fix It With Brannock : calendrier des vidéos longues et des Shorts (liste ou mois), suivi de production (idée, script, voix off, images et lip-sync, montage, miniature, programmée, publiée), checklist de publication par vidéo, objectifs (abonnés, heures, inscrits email, ventes) et mur d'inspirations (liens de vidéos et captures).
+Planning de la chaîne YouTube Fix It With Brannock : prompts d'images et de clips par vidéo (copier, cocher « fait »), liens vers le dossier des fichiers et le montage final, calendrier des vidéos longues et des Shorts (liste ou mois), suivi de production (idée, script, voix off, images et lip-sync, montage, miniature, programmée, publiée), checklist de publication par vidéo, objectifs (abonnés, heures, inscrits email, ventes) et mur d'inspirations (liens de vidéos et captures).
 
 - Site statique (un seul `index.html`), hébergé sur Vercel. Chaque push sur `main` est mis en ligne automatiquement.
 - Données dans Supabase (projet `planning-createur`, table `yt_items`), protégées par connexion : même compte propriétaire que le planning créateur.
