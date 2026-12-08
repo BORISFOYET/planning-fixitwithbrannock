@@ -8,3 +8,6 @@ Planning de la chaîne YouTube Fix It With Brannock : prompts d'images et de cli
 - `vendor/supabase.js` : client Supabase JS (build UMD, licence MIT).
 
 La clé Supabase présente dans `index.html` est la clé publique (publishable) : la sécurité repose sur les règles RLS de la base.
+
+## Livraisons de Claude (`inbox.json`)
+Claude livre les scripts, prompts et liens de montage en ajoutant une entrée dans `inbox.json` : `{"rev": identifiant unique, "kind": "videos", "id": id de la vidéo, "patch": champs à remplacer}`. À la connexion, l'app applique chaque entrée une seule fois (les `rev` appliqués sont gardés dans les réglages), puis les modifications faites à la main ne sont plus écrasées.

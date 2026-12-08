@@ -425,7 +425,7 @@ $("#dS").addEventListener("click",e=>{if(e.target.closest("#bBak"))return export
   const y=e.target.closest("[data-sty]");if(y){e.currentTarget.querySelectorAll("[data-sty]").forEach(b=>b.classList.toggle("on",b===y));applyStyle(y.dataset.sty)}});
 $("#dS").addEventListener("close",()=>applyStyle(S.cfg.style));
 $("#dS").addEventListener("submit",e=>{e.preventDefault();const f=e.target.elements,sp=s=>s.split(",").map(x=>x.trim()).filter(Boolean);
-  S.cfg={title:f.title.value.trim()||DEF.title,subtitle:f.subtitle.value.trim(),platforms:sp(f.platforms.value),defPlatforms:sp(f.defPlatforms.value),pillars:sp(f.pillars.value),formats:sp(f.formats.value),
+  S.cfg={...S.cfg,title:f.title.value.trim()||DEF.title,subtitle:f.subtitle.value.trim(),platforms:sp(f.platforms.value),defPlatforms:sp(f.defPlatforms.value),pillars:sp(f.pillars.value),formats:sp(f.formats.value),
     audiences:sp(f.audiences.value),goal:Math.max(1,+f.goal.value||5),days:[...e.target.querySelectorAll("[data-day].on")].map(b=>+b.dataset.day),style:(e.target.querySelector("[data-sty].on")||{}).dataset?.sty||"atelier",
     now:Object.fromEntries(["subs","hours","emails","sales"].map(k=>[k,Math.max(0,+f["now_"+k].value||0)])),goals:Object.fromEntries(["subs","hours","emails","sales"].map(k=>[k,Math.max(1,+f["goal_"+k].value||1)]))};saveCfg();$("#dS").close();toast("Réglages enregistrés")});
 
@@ -474,10 +474,16 @@ function loginView(msg){document.body.classList.add("auth");$("#app").innerHTML=
     if(r.error){const t=r.error.message||"";m.textContent=/Invalid login/i.test(t)?"E-mail ou mot de passe incorrect.":/already registered/i.test(t)?"Ce compte existe déjà : clique sur Se connecter.":/not confirmed/i.test(t)?"Confirme ton e-mail avec le lien reçu, puis reconnecte-toi.":/Password/i.test(t)?"Mot de passe trop faible : 8 caractères minimum.":"Erreur : "+t;return}
     location.reload()};
   f.addEventListener("submit",e=>{e.preventDefault();go(false)})}
+/* Livraisons de Claude : inbox.json (prompts, scripts, liens de montage). Chaque entrée n'est appliquée qu'une fois. */
+async function applyInbox(){try{const r=await fetch("inbox.json",{cache:"no-store"});if(!r.ok)return;const L=await r.json();const done=new Set(S.cfg.inboxDone||[]);let n=0;
+  for(const e of L){if(!e||!e.rev||done.has(e.rev))continue;const kind=e.kind||"videos";const arr=kind==="videos"?S.v:S.i;const cur0=arr.find(x=>x.id===e.id);
+    const o={...(cur0||{}),...e.patch,id:e.id};await put(kind,o);done.add(e.rev);n++}
+  if(n){S.cfg.inboxDone=[...done];await saveCfg();toast(n+" mise"+(n>1?"s":"")+" à jour de Claude appliquée"+(n>1?"s":""))}}catch(e){}}
 async function loadAll(){const{data,error}=await sb.from("yt_items").select("kind,id,data");if(error){sync.textContent="Données inaccessibles pour l'instant";return false}
   if(!data.length){try{const seed=await (await fetch("seed.json",{cache:"no-store"})).json();const rows=seed.map(r=>({user_id:me.id,kind:r.kind,id:r.id,data:r.data,updated_at:new Date().toISOString()}));
     const{error:e2}=await sb.from("yt_items").upsert(rows,{onConflict:"user_id,kind,id",ignoreDuplicates:true});if(!e2){data.push(...rows);toast("Planning de départ chargé : "+rows.length+" éléments")}}catch(e){}}
   S.v=[];S.i=[];data.sort((a,b)=>a.id.localeCompare(b.id)).forEach(r=>{const o={...r.data,id:r.id};if(r.kind==="videos")S.v.push(o);else if(r.kind==="inspirations")S.i.push(o);else if(r.id==="config")S.cfg={...DEF,...r.data}});
+  await applyInbox();
   sync.textContent="✓ Enregistré en ligne";render();signLater();return true}
 async function startSupabase(){sync.textContent="Connexion…";$("#app").innerHTML='<p class="sub">Chargement…</p>';
   try{if(!window.supabase)await loadScript("vendor/supabase.js")}catch(e){local=true;lsLoad();sync.textContent="Enregistré dans ce navigateur";render();return}
