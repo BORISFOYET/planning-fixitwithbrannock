@@ -292,5 +292,18 @@
    "seoTitle": "Toilet Keeps Running? The $12 Fix Plumbers Charge $350 For",
    "duration": "environ 11 min 30"
   }
+ },
+ {
+  "rev": "2026-12-10-v2-voix",
+  "kind": "videos",
+  "id": "long02",
+  "patch": {
+   "status": "voix",
+   "checks": [
+    "Script écrit",
+    "Voix d'Earl générée"
+   ],
+   "duration": "10 min 40 (voix off)"
+  }
  }
 ]
